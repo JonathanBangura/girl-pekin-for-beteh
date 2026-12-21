@@ -472,3 +472,119 @@
   font-size: .85rem;
   padding: 0 1rem .8rem;
 }
+
+/* Bulk gallery uploader */
+.gallery-bulk-form .gallery-bulk-file-picker {
+  padding: 14px;
+  border: 1px dashed #cfaab8;
+  border-radius: 8px;
+  background: #fff9fb;
+}
+
+.gallery-bulk-queue {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gallery-bulk-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.gallery-bulk-progress progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #8a1747;
+}
+
+.gallery-bulk-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 180px);
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e4dbe0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.gallery-bulk-item-file,
+.gallery-bulk-item-status {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.gallery-bulk-item-file > strong {
+  overflow-wrap: anywhere;
+}
+
+.gallery-bulk-item-file > small,
+.gallery-bulk-item-status > small {
+  color: #62555c;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.gallery-bulk-item-status {
+  justify-items: start;
+}
+
+.gallery-bulk-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f3edf0;
+  color: #51454c;
+}
+
+.gallery-bulk-status.saved {
+  color: #14643d;
+  background: #e1f4e9;
+}
+
+.gallery-bulk-status.failed {
+  color: #a21d31;
+  background: #fce8ec;
+}
+
+.gallery-bulk-status.uploading {
+  color: #744900;
+  background: #fff0ce;
+}
+
+.gallery-bulk-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gallery-bulk-errors {
+  margin: 0;
+  padding-left: 22px;
+  color: #a21d31;
+  overflow-wrap: anywhere;
+}
+
+.gallery-bulk-notice {
+  padding: 12px;
+  margin: 0;
+  border-radius: 6px;
+  background: #f8edf1;
+  color: #60203e;
+}
+
+@media (max-width: 560px) {
+  .gallery-bulk-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-bulk-controls > button {
+    flex: 1 1 100%;
+  }
+}
