@@ -588,3 +588,117 @@
     flex: 1 1 100%;
   }
 }
+
+/* Event flyer management and full artwork display. */
+.event-flyer-manager {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid #e4dbe0;
+  min-width: 0;
+  text-align: left;
+}
+
+.event-flyer-manager h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.event-flyer-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 140px;
+  border: 1px solid #e4dbe0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9f2f5;
+}
+
+.event-flyer-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+}
+
+.event-flyer-empty {
+  padding: 22px;
+  color: #65535b;
+  text-align: center;
+}
+
+.event-flyer-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.event-flyer-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d9c8cf;
+  border-radius: 5px;
+  padding: 8px;
+  background: #fff;
+}
+
+.event-flyer-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.event-flyer-url {
+  padding: 10px;
+  border: 1px solid #e4dbe0;
+  border-radius: 6px;
+}
+
+.event-flyer-url > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.event-flyer-url .button {
+  margin-top: 8px;
+}
+
+/* Preserve flyer proportions, including portraits and landscape posters. */
+.cms-home-feature-media {
+  display: grid;
+  place-items: center;
+}
+
+.cms-home-feature-media img {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: 620px;
+  object-fit: contain;
+}
+
+.v2-award-artwork .v2-award-artwork-image,
+.v2-awards-poster .v2-award-artwork-image,
+.v2-event-poster .v2-award-artwork-image {
+  object-fit: contain;
+}
+
+.live-award-poster-placeholder {
+  min-height: 0;
+}
+
+.event-manage-actions {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.live-event-cover {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
