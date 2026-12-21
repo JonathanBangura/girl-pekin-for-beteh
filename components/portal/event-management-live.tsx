@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { EventFlyerManager } from '@/components/portal/event-flyer-manager'
 import { saveEvent } from '@/lib/admin/event-actions'
 import { getAdminEventsData } from '@/lib/ticketing/live-data'
 
@@ -439,6 +440,7 @@ export async function EventsManagementLivePage({
 
                     <td>
                       {data.canManageEvents ? (
+                        <div className="event-manage-actions">
                         <details className="live-row-editor wide mobile-row-editor">
                           <summary>
                             Edit
@@ -607,18 +609,6 @@ export async function EventsManagementLivePage({
                               </select>
                             </label>
 
-                            <label className="full">
-                              Cover image URL
-                              <input
-                                name="cover_image_url"
-                                type="url"
-                                defaultValue={
-                                  event.cover_image_url ??
-                                  ''
-                                }
-                              />
-                            </label>
-
                             <label className="live-check">
                               <input
                                 name="is_public"
@@ -638,6 +628,15 @@ export async function EventsManagementLivePage({
                             </button>
                           </form>
                         </details>
+                        <details className="live-row-editor wide mobile-row-editor">
+                          <summary>Manage flyer</summary>
+                          <EventFlyerManager
+                            eventId={event.id}
+                            currentUrl={event.cover_image_url ?? null}
+                            awardLinked={Boolean(event.award_edition_id)}
+                          />
+                        </details>
+                        </div>
                       ) : (
                         <span>
                           Read only
