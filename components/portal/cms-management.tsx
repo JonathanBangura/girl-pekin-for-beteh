@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { GalleryMetadata } from '@/lib/public/gallery'
 import {
   getContentManagementData,
   getProgramsManagementData,
@@ -12,6 +13,33 @@ import {
   saveSiteSettings,
   updateContactSubmission,
 } from '@/lib/cms/actions'
+
+function GalleryMetadataFields({ item }: { item?: Partial<GalleryMetadata> }) {
+  return (
+    <>
+      <label>
+        Album / event / programme name
+        <input name="album_name" maxLength={120} defaultValue={item?.album_name ?? ''} />
+      </label>
+      <label>
+        Album type
+        <select name="album_kind" defaultValue={item?.album_kind ?? 'other'}>
+          <option value="event">Event</option>
+          <option value="programme">Programme</option>
+          <option value="other">Other highlights</option>
+        </select>
+      </label>
+      <label>
+        Activity year
+        <input name="activity_year" type="number" min={1900} max={2200} step={1} defaultValue={item?.activity_year ?? ''} placeholder="e.g. 2021" />
+      </label>
+      <label className="gallery-feature-toggle">
+        <input name="is_featured" type="checkbox" defaultChecked={item?.is_featured ?? false} />
+        <span>Feature on homepage when published</span>
+      </label>
+    </>
+  )
+}
 
 function humanize(value?: string | null) {
   if (!value) return '—'
@@ -51,6 +79,10 @@ function Notice({
         'Gallery title and a valid status are required.',
       gallery_image_required:
         'A gallery image is required.',
+      invalid_gallery_metadata:
+        'Use an album name of up to 120 characters, a valid album type and a year between 1900 and 2200.',
+      gallery_metadata_unavailable:
+        'Gallery metadata is not available yet. Ask your administrator to apply the gallery migration.',
       gallery_save_failed:
         'The gallery item could not be saved.',
       invalid_partner:
@@ -649,6 +681,8 @@ export async function ContentManagementLivePage({
             </select>
           </label>
 
+          {data.galleryMetadataAvailable ? <GalleryMetadataFields /> : null}
+
           <label className="full">
             Caption
             <textarea name="caption" rows={3} />
@@ -689,13 +723,21 @@ export async function ContentManagementLivePage({
               {data.gallery.length} RECORDS
             </span>
           </div>
+          <Link className="button secondary compact" href="/gallery" target="_blank" rel="noopener noreferrer">
+            View public gallery
+          </Link>
         </div>
+        {!data.galleryMetadataAvailable ? (
+          <p className="gallery-admin-note">Album and featured-image controls will appear after the gallery database migration. Published photos already appear in the public gallery and homepage highlights.</p>
+        ) : null}
 
         <div className="live-table-wrap mobile-table-wrap">
           <table className="live-admin-table">
             <thead>
               <tr>
                 <th>Image</th>
+                {data.galleryMetadataAvailable ? <th>Album</th> : null}
+                {data.galleryMetadataAvailable ? <th>Homepage</th> : null}
                 <th>Status</th>
                 <th>Order</th>
                 <th>Manage</th>
@@ -706,9 +748,27 @@ export async function ContentManagementLivePage({
               {data.gallery.map((item) => (
                 <tr key={item.id}>
                   <td>
-                    <strong>{item.title}</strong>
-                    <small>{item.caption || '—'}</small>
+                    <div className="gallery-admin-image">
+                      <img src={item.image_url} alt="" loading="lazy" />
+                      <div>
+                        <strong>{item.title}</strong>
+                        {item.caption ? <small>{item.caption}</small> : null}
+                      </div>
+                    </div>
                   </td>
+                  {data.galleryMetadataAvailable ? (
+                    <>
+                      <td>
+                        <strong>{item.album_name || 'Other highlights'}</strong>
+                        <small>{[humanize(item.album_kind || 'other'), item.activity_year].filter(Boolean).join(' · ')}</small>
+                      </td>
+                      <td>
+                        {item.status !== 'published'
+                          ? item.is_featured ? 'Feature when published' : '—'
+                          : item.is_featured ? 'Featured' : 'Automatic'}
+                      </td>
+                    </>
+                  ) : null}
                   <td>{humanize(item.status)}</td>
                   <td>{item.sort_order}</td>
                   <td>
@@ -722,11 +782,6 @@ export async function ContentManagementLivePage({
                           type="hidden"
                           name="id"
                           value={item.id}
-                        />
-                        <input
-                          type="hidden"
-                          name="existing_image_url"
-                          value={item.image_url}
                         />
 
                         <label>
@@ -755,6 +810,8 @@ export async function ContentManagementLivePage({
                             </option>
                           </select>
                         </label>
+
+                        {data.galleryMetadataAvailable ? <GalleryMetadataFields item={item} /> : null}
 
                         <label className="full">
                           Caption
@@ -801,7 +858,7 @@ export async function ContentManagementLivePage({
 
               {!data.gallery.length ? (
                 <tr>
-                  <td colSpan={4}>
+                  <td colSpan={data.galleryMetadataAvailable ? 6 : 4}>
                     No gallery items yet.
                   </td>
                 </tr>
