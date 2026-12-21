@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { readGalleryMetadata } from '@/lib/public/gallery'
 import {
   requireContentManager,
   requireProgramsManager,
@@ -373,12 +374,29 @@ export async function saveGalleryItem(
   const title = text(formData, 'title')
   const status = text(formData, 'status') || 'draft'
   const image = formData.get('image')
+  const metadataSubmitted = formData.has('album_kind')
+  const metadata = readGalleryMetadata(formData)
 
   if (
     !title ||
     !['draft', 'published', 'archived'].includes(status)
   ) {
     redirect('/admin/content?error=invalid_gallery')
+  }
+
+  if (!metadata) {
+    redirect('/admin/content?error=invalid_gallery_metadata')
+  }
+
+  // Check the additive migration before accepting a file upload. A stale form
+  // without metadata inputs must not overwrite already saved album settings.
+  if (metadataSubmitted) {
+    const { error } = await admin.from('gallery_items')
+      .select('album_name,album_kind,activity_year,is_featured').limit(1)
+    if (error) {
+      console.error('gallery metadata unavailable', error)
+      redirect('/admin/content?error=gallery_metadata_unavailable')
+    }
   }
 
   let oldData: any = null
@@ -390,11 +408,14 @@ export async function saveGalleryItem(
       .eq('id', id)
       .maybeSingle()
 
-    oldData = result.data ?? null
+    if (result.error || !result.data) {
+      console.error('gallery item lookup', result.error)
+      redirect('/admin/content?error=gallery_save_failed')
+    }
+    oldData = result.data
   }
 
-  let imageUrl =
-    text(formData, 'existing_image_url') || null
+  let imageUrl: string | null = oldData?.image_url ?? null
 
   try {
     if (image instanceof File && image.size > 0) {
@@ -419,6 +440,7 @@ export async function saveGalleryItem(
   }
 
   const payload = {
+    ...(metadataSubmitted ? metadata : {}),
     title,
     caption: text(formData, 'caption') || null,
     image_url: imageUrl,

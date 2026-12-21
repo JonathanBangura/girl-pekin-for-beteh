@@ -64,6 +64,7 @@ export async function getContentManagementData() {
     settingsResult,
     newsResult,
     galleryResult,
+    galleryMetadataResult,
     partnersResult,
     contactResult,
   ] = await Promise.all([
@@ -85,6 +86,10 @@ export async function getContentManagementData() {
       .select('*')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false }),
+    admin
+      .from('gallery_items')
+      .select('album_name,album_kind,activity_year,is_featured')
+      .limit(0),
     admin
       .from('partners')
       .select('*')
@@ -119,6 +124,7 @@ export async function getContentManagementData() {
     settings: settingsResult.data ?? null,
     news: newsResult.data ?? [],
     gallery: galleryResult.data ?? [],
+    galleryMetadataAvailable: !galleryMetadataResult.error,
     partners: partnersResult.data ?? [],
     contacts: contactResult.data ?? [],
   }
