@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { GalleryBulkUpload } from '@/components/portal/gallery-bulk-upload'
+import { getGalleryAlbumOptions } from '@/lib/cms/gallery-bulk'
 import type { GalleryMetadata } from '@/lib/public/gallery'
 import {
   getContentManagementData,
@@ -713,6 +715,14 @@ export async function ContentManagementLivePage({
             </button>
           </div>
         </form>
+      </details>
+
+      <details className="panel live-create-panel">
+        <summary>Upload Multiple Gallery Images</summary>
+        <GalleryBulkUpload
+          metadataAvailable={data.galleryMetadataAvailable}
+          albums={data.galleryMetadataAvailable ? getGalleryAlbumOptions(data.gallery) : []}
+        />
       </details>
 
       <section className="panel v2-admin-table-panel">
