@@ -1,5 +1,6 @@
 import { createPublicClient } from '@/lib/supabase/public'
 import { getPublicAwardsIndex } from '@/lib/public/live-awards-data'
+import type { PublicGalleryItem } from '@/lib/public/gallery'
 
 export type SitePageKey = 'home' | 'about' | 'contact'
 
@@ -99,22 +100,56 @@ export async function getPublishedNewsBySlug(
   return data ?? null
 }
 
-export async function getPublishedGallery() {
+export async function getPublishedGallery(
+  { home = false }: { home?: boolean } = {},
+): Promise<PublicGalleryItem[]> {
   const supabase = createPublicClient()
+  const baseFields = 'id,title,caption,image_url,published_at,sort_order' as const
 
-  const { data, error } = await supabase
+  const baseQuery = supabase
     .from('gallery_items')
-    .select(
-      'id,title,caption,image_url,published_at,sort_order',
-    )
-    .order('sort_order', { ascending: true })
-    .order('published_at', { ascending: false })
+    .select('id,title,caption,image_url,published_at,sort_order,album_name,album_kind,activity_year,is_featured')
+    .eq('status', 'published')
 
-  if (error) {
-    console.error('public gallery', error)
+  const ordered = home
+    ? baseQuery
+        .order('is_featured', { ascending: false })
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true })
+        .limit(6)
+    : baseQuery
+        .order('sort_order', { ascending: true })
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('id', { ascending: true })
+
+  const { data, error } = await ordered
+  if (!error) return (data ?? []) as PublicGalleryItem[]
+
+  // Keep the existing public gallery working if the new migration has not
+  // yet been applied or the API schema cache has not picked up its columns.
+  if (error.code === '42703' || error.code === 'PGRST204') {
+    const legacy = supabase.from('gallery_items').select(baseFields).eq('status', 'published')
+    const result = await (home
+      ? legacy.order('published_at', { ascending: false, nullsFirst: false }).order('sort_order', { ascending: true }).order('id', { ascending: true }).limit(6)
+      : legacy.order('sort_order', { ascending: true }).order('published_at', { ascending: false, nullsFirst: false }).order('id', { ascending: true }))
+
+    if (result.error) {
+      console.error('public gallery', result.error)
+      return []
+    }
+
+    return (result.data ?? []).map((item) => ({
+      ...item,
+      is_featured: false,
+      album_name: null,
+      album_kind: 'other' as const,
+      activity_year: null,
+    }))
   }
 
-  return data ?? []
+  console.error('public gallery', error)
+  return []
 }
 
 export async function getPublishedPartners() {
@@ -159,12 +194,14 @@ export async function getPublicHomeData() {
     programs,
     news,
     partners,
+    gallery,
     award,
   ] = await Promise.all([
     getPublishedSitePage('home'),
     getPublishedPrograms(),
     getPublishedNews(),
     getPublishedPartners(),
+    getPublishedGallery({ home: true }),
     getPublicAwardsIndex(),
   ])
 
@@ -173,6 +210,7 @@ export async function getPublicHomeData() {
     programs: programs.slice(0, 3),
     news: news.slice(0, 3),
     partners: partners.slice(0, 8),
+    gallery,
     award,
   }
 }
