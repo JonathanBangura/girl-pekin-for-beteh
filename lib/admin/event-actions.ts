@@ -73,6 +73,8 @@ function refreshEventWorkspace(
   oldSlug?: string | null,
   newSlug?: string | null,
 ) {
+  revalidatePath('/')
+  revalidatePath('/awards/[slug]', 'page')
   revalidatePath('/admin')
   revalidatePath('/admin/events')
   revalidatePath(
@@ -262,8 +264,11 @@ export async function saveEvent(
     status,
     is_public: isPublic,
     capacity,
-    cover_image_url:
-      coverImageUrl || null,
+    // The independent flyer manager owns existing event covers. Keep the
+    // old field compatible for create forms and older clients that submit it.
+    ...(!eventId || formData.has('cover_image_url')
+      ? { cover_image_url: coverImageUrl || null }
+      : {}),
   }
 
   const result = eventId
