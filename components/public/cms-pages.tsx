@@ -16,6 +16,7 @@ import {
   Pill,
   SectionHeading,
 } from '@/components/public/public'
+import { GalleryViewer } from '@/components/public/gallery-viewer'
 import { LiveNomineeCard } from '@/components/public/live-awards'
 import { submitPublicContactForm } from '@/lib/public/contact-actions'
 import {
@@ -354,6 +355,22 @@ export async function PublicHomeLivePage() {
         )}
       </section>
 
+      {data.gallery.length ? (
+        <section className="section">
+          <SectionHeading
+            label="Gallery"
+            title={<>Past Events &amp; Highlights</>}
+            copy="Explore photographs from the foundation’s events and programmes."
+          />
+          <GalleryViewer items={data.gallery} grouped={false} />
+          <div className="section-cta">
+            <Link className="button secondary" href="/gallery">
+              View full gallery <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
       {data.partners.length ? (
         <section className="section">
           <SectionHeading
@@ -680,22 +697,7 @@ export async function GalleryLivePage() {
 
       <section className="section">
         {items.length ? (
-          <div className="cms-gallery-grid">
-            {items.map((item) => (
-              <figure key={item.id}>
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                />
-                <figcaption>
-                  <strong>{item.title}</strong>
-                  {item.caption ? (
-                    <span>{item.caption}</span>
-                  ) : null}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <GalleryViewer items={items} />
         ) : (
           <EmptyPublicState
             title="No gallery images are published yet."

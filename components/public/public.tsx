@@ -54,6 +54,7 @@ const primaryNav = [
   ['Apply', '/apply'],
   ['Nominees', '/nominees'],
   ['Events', '/events'],
+  ['Gallery', '/gallery'],
   ['News', '/news'],
   ['Donate', '/donate'],
 ] as const
@@ -128,12 +129,6 @@ export function PublicHeader() {
             onClick={() => setOpen(false)}
           >
             Vote
-          </Link>
-          <Link
-            href="/gallery"
-            onClick={() => setOpen(false)}
-          >
-            Gallery
           </Link>
           <Link
             href="/partners"
