@@ -291,3 +291,184 @@
 
 }
 
+
+/* Gallery: responsive navigation, grouped media and keyboard-accessible viewer. */
+.v2-site-header .desktop-nav {
+  gap: clamp(12px, 1.35vw, 24px);
+}
+
+@media (min-width: 801px) and (max-width: 1200px) {
+  .v2-site-header .desktop-nav,
+  .v2-site-header .header-actions {
+    display: none;
+  }
+  .v2-site-header .menu-btn {
+    display: grid;
+    place-items: center;
+  }
+  .v2-site-header .mobile-nav {
+    position: absolute;
+    top: 100%;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 16px 48px rgba(77, 20, 43, .12);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .v2-site-header .mobile-nav > a {
+    color: var(--foreground);
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 650;
+  }
+  .v2-site-header .mobile-nav-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 14px;
+  }
+}
+
+.gallery-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 2rem;
+}
+.gallery-filter label { font-weight: 650; }
+.gallery-filter select {
+  max-width: 100%;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.gallery-album + .gallery-album { margin-top: 3rem; }
+.gallery-album-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.2rem;
+}
+.gallery-album-heading h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+.gallery-album-heading span {
+  color: var(--muted-foreground);
+  font-size: .85rem;
+}
+.gallery-image-button {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: var(--background);
+  cursor: zoom-in;
+}
+.gallery-image-button img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.gallery-enlarge-label {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  color: #fff;
+  background: rgba(30, 16, 24, .84);
+  padding: .4rem .65rem;
+  border-radius: 5px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.gallery-enhanced-grid figcaption strong { font-size: .95rem; }
+.gallery-enhanced-grid figcaption span { font-size: .85rem; line-height: 1.5; }
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 1000px);
+  max-width: min(94vw, 1000px);
+  max-height: 94dvh;
+  border: 0;
+  border-radius: 12px;
+  background: #21141b;
+  color: #fff;
+  overflow: auto;
+}
+.gallery-lightbox::backdrop { background: rgba(21, 12, 17, .85); }
+.gallery-lightbox-content { display: grid; gap: .8rem; padding: 1rem; }
+.gallery-lightbox-bar,
+.gallery-lightbox-footer,
+.gallery-lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+.gallery-lightbox-content > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 66dvh;
+  object-fit: contain;
+}
+.gallery-lightbox-footer h2 { font-size: 1rem; margin: 0; color: #fff; }
+.gallery-lightbox-footer p { font-size: .85rem; color: #e4cdd6; margin: .3rem 0 0; }
+.gallery-lightbox-button {
+  border: 1px solid #997c89;
+  border-radius: 6px;
+  background: #35252e;
+  color: #fff;
+  padding: .6rem .8rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.gallery-lightbox-button:disabled { opacity: .45; cursor: not-allowed; }
+
+.gallery-admin-image { display: flex; align-items: center; gap: .65rem; }
+.gallery-admin-image img {
+  width: 56px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.live-admin-form label.gallery-feature-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: .6rem;
+}
+.live-admin-form label.gallery-feature-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .gallery-lightbox-footer { align-items: flex-start; }
+  .gallery-lightbox-content { padding: .75rem; }
+}
+
+.gallery-admin-note {
+  color: var(--muted-foreground);
+  font-size: .85rem;
+  padding: 0 1rem .8rem;
+}
