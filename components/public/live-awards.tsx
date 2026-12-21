@@ -118,11 +118,7 @@ export async function PublicAwardsLivePage() {
     )
   }
 
-  const artwork =
-    data.event?.cover_image_url ||
-    (data.event?.slug === '50misa-2026'
-      ? '/campaigns/50misa-2026-official.png'
-      : null)
+  const artwork = data.event?.cover_image_url
 
   return (
     <>
@@ -228,11 +224,7 @@ export async function PublicAwardEditionLivePage({
 
   if (!data) notFound()
 
-  const artwork =
-    data.event?.cover_image_url ||
-    (data.event?.slug === '50misa-2026'
-      ? '/campaigns/50misa-2026-official.png'
-      : null)
+  const artwork = data.event?.cover_image_url
 
   return (
     <>
